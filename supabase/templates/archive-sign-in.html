@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign in to the archive</title></head>
+<body>
+  <p>Use this code to sign in to the archive.</p>
+  <p><strong>{{ .Token }}</strong></p>
+  <p><a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}">Verify email and sign in</a></p>
+</body>
+</html>
