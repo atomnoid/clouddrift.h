@@ -43,7 +43,7 @@ export function PayButton({ region }: { region: Region }) {
         key: checkout.key, order_id: checkout.reference, amount: checkout.amount, currency: checkout.currency,
         name: checkout.name, prefill: { email: checkout.email },
         handler: () => location.assign(returnPath),
-        modal: { ondismiss: () => location.assign(returnPath) }, theme: { color: '#153746' },
+        modal: { ondismiss: () => location.assign(returnPath) }, theme: { color: '#946D43' },
       }).open();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Unable to open checkout.');

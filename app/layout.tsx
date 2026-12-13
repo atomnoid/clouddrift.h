@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { Header, Footer } from '@/components/archive';
 import { Analytics } from '@/components/analytics';
 import { site } from '@/lib/site';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource-variable/space-grotesk/wght.css';
 import './globals.css';
 
 export const metadata: Metadata = {

@@ -18,14 +18,37 @@ try {
   desktop.on('pageerror', error => crashes.push(error.message));
   const check = await desktop.goto(base);
   assert.equal(check?.status(),200);
-  assert.ok((await check.text()).includes('/work/orbital-glass'));
+  const homeHtml = await check.text();
+  assert.ok(homeHtml.includes('/work/orbital-glass'));
+  assert.match(homeHtml, /50\+(?:<!-- -->)? projects in the/);
+  assert.match(homeHtml, /Creative Coding Projects &amp; Source Code Bundle/);
   await desktop.locator('.hero-art img').evaluate(image => image.decode());
   await desktop.screenshot({ path: dir+'/desktop-home.png' });
   await desktop.keyboard.press('Tab');
   assert.equal(await desktop.evaluate(() => document.activeElement?.textContent), 'Skip to content');
   await desktop.keyboard.press('Enter');
   assert.equal(new URL(desktop.url()).hash,'#main');
-  await desktop.getByRole('link',{ name:'Explore the Projects' }).click();
+  const showcase = desktop.getByRole('region', { name: 'Project previews' });
+  const slide = name => showcase.getByRole('button', { name, exact: true });
+  await desktop.getByRole('link',{ name:'Preview projects' }).click();
+  assert.equal(new URL(desktop.url()).hash,'#showcase');
+  assert.equal(await showcase.locator('.showcase-slide').count(), 8);
+  assert.equal(await showcase.locator('.showcase-image img').count(), 7);
+  await slide('Next slide').click();
+  await showcase.getByRole('status').filter({ hasText: 'Slide 2 of 8, Tidal Mesh' }).waitFor();
+  await slide('Previous slide').click();
+  await showcase.getByRole('status').filter({ hasText: 'Slide 1 of 8, Orbital Glass' }).waitFor();
+  const track = showcase.locator('.showcase-track');
+  await track.focus();
+  await desktop.keyboard.press('ArrowRight');
+  await showcase.getByRole('status').filter({ hasText: 'Slide 2 of 8, Tidal Mesh' }).waitFor();
+  await desktop.keyboard.press('End');
+  await showcase.getByRole('status').filter({ hasText: 'Slide 8 of 8, Creative Coding Bundle' }).waitFor();
+  assert.equal(await slide('Next slide').getAttribute('aria-disabled'), 'true');
+  await showcase.getByRole('link', { name: /Shop the bundle/ }).click();
+  await desktop.getByRole('heading',{ name:'Creative Coding Bundle', exact:true }).waitFor();
+  await desktop.goto(base);
+  await desktop.getByRole('link',{ name:'View all projects' }).click();
   await desktop.getByRole('heading',{ name:'Explore the projects.' }).waitFor();
   await desktop.getByRole('link',{ name:'Orbital Glass' }).first().click();
   await desktop.getByRole('heading',{ name:'Orbital Glass',exact:true }).waitFor();
@@ -53,8 +76,27 @@ try {
     assert.equal(await mobile.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches),true);
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
     const target = path === '/bundle' ? mobile.getByRole('button',{ name:'India',exact:true })
-      : mobile.locator('summary').first();
+      : path === '/' ? mobile.getByRole('button', { name: 'Slide 8: Creative Coding Bundle' }) : mobile.locator('summary').first();
     await target.tap();
+    if (path === '/') {
+      await mobile.getByRole('status').filter({ hasText: 'Slide 8 of 8, Creative Coding Bundle' }).waitFor();
+      await mobile.getByRole('button', { name: 'Slide 1: Orbital Glass' }).tap();
+      await mobile.getByRole('status').filter({ hasText: 'Slide 1 of 8, Orbital Glass' }).waitFor();
+      const rail = mobile.locator('.showcase-track');
+      await rail.scrollIntoViewIfNeeded();
+      const bounds = await rail.boundingBox();
+      assert.ok(bounds);
+      const touch = await mobile.context().newCDPSession(mobile);
+      const y = Math.round(bounds.y + bounds.height / 2);
+      const x = Math.round(bounds.x + bounds.width * .88);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 8; step++) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - Math.round(step * bounds.width * .09), y }] });
+      }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await mobile.getByRole('status').filter({ hasText: /Slide [2-8] of 8/ }).waitFor();
+      await touch.detach();
+    }
     if (path === '/bundle') assert.match(await mobile.locator('.price-big').innerText(), /₹249\s+INR/);
     await mobile.waitForFunction(() => 'LCP' in window.archiveMeasurements && 'INP' in window.archiveMeasurements);
     await mobile.evaluate(() => {

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Aperture, ArrowDownToLine, BookOpen, ChevronRight, CircleHelp, Code2, Folder, Instagram, Layers3, Orbit } from 'lucide-react';
+import { Aperture, ArrowUpRight, BookOpen, ChevronRight, Folder, Instagram, Layers3 } from 'lucide-react';
 import type { Project } from '@/lib/models';
 import { site } from '@/lib/site';
 
@@ -10,11 +10,11 @@ export function Mark() {
 
 export function Header() {
   return <header className="site-header"><div className="shell header-inner">
-    <Link className="wordmark" href="/"><Mark/><span>{site.name}<small>CREATIVE CODE REPOSITORY</small></span></Link>
+    <Link className="wordmark" href="/"><Mark/><span>{site.name}</span></Link>
     <nav aria-label="Main navigation" className="main-nav">
-      <Link href="/work">Projects</Link><Link href="/bundle">Bundle</Link><Link href="/guides">Guides</Link><Link href="/changelog">Changelog</Link>
+      <Link href="/work">Projects</Link><Link href="/guides">Guides</Link><Link href="/changelog">Changelog</Link><Link href="/library">My Library</Link>
     </nav>
-    <Link href="/library" className="button button-glass library-button"><Folder size={16}/> <span>My Library</span></Link>
+    <Link href="/bundle" className="button button-primary header-buy">Get the bundle <ArrowUpRight size={16}/></Link>
   </div></header>;
 }
 
@@ -41,20 +41,8 @@ export function Tags({ tags }: { tags: string[] }) {
   return <ul className="tags" aria-label="Tools and techniques">{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>;
 }
 
-export function HeroArt({ project }: { project?: Project }) {
-  return <div className="preview-window">
-    <div className="window-top"><span><Code2 size={15}/> {project ? project.slug+'.preview' : 'archive.preview'}</span><span className="lights" aria-hidden="true"><i/><i/><i/></span></div>
-    {project ? <Link className="hero-art" href={'/work/'+project.slug}>
-      <Image src={project.image_url} alt={project.alt} fill preload sizes="(max-width: 760px) 94vw, 52vw"/>
-      <span className="art-grid" aria-hidden="true"/><span className="frame-corner tl" aria-hidden="true"/><span className="frame-corner tr" aria-hidden="true"/><span className="frame-corner bl" aria-hidden="true"/><span className="frame-corner br" aria-hidden="true"/>
-      <span className="art-caption"><Orbit size={15}/>{project.title}</span>
-    </Link> : <div className="hero-art empty-art"><Orbit size={92}/></div>}
-    <div className="window-bottom"><span><i className="led"/>{project ? 'FEATURED PREVIEW' : 'ARCHIVE PREVIEW'}</span><span>{site.demo ? 'DEMO BUILD' : (project?.tags[0]?.toUpperCase() || 'SOURCE ARCHIVE')}</span></div>
-  </div>;
-}
-
-export function BuyLink({ className = '' }: { className?: string }) {
-  return <Link className={'button button-primary '+className} href="/bundle"><ArrowDownToLine size={18}/> Get the Source Bundle</Link>;
+export function BuyLink({ label = 'Get the Source Bundle' }: { label?: string }) {
+  return <Link className="button button-primary" href="/bundle">{label} <ArrowUpRight size={19}/></Link>;
 }
 
 export function BundleFeatures() {
@@ -66,7 +54,7 @@ export function BundleFeatures() {
 }
 
 export function FAQ() {
-  return <section className="section" aria-labelledby="faq"><p className="eyebrow"><CircleHelp size={16}/> BUYER FAQ</p><h2 id="faq">Good to know.</h2>
+  return <section className="section faq-section" aria-labelledby="faq"><h2 id="faq">Bundle questions</h2>
     <div className="faq">{[
       ['What do I get?', 'You receive one complete ZIP containing the source folders, an index, and the setup notes for each included design.'],
       ['How do updates work?', 'Sign in with the email you verified before checkout. Open your library and download the latest release whenever you want.'],

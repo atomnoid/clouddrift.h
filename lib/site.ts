@@ -10,6 +10,8 @@ export const site = {
 
 export const promise = 'Pay once. Get the current bundle and the source code from every new design reel as it’s released.';
 
+export const bundleProjectCount = '50+';
+
 export const offers = {
   india: { label: 'India', price: '₹249', currency: 'INR', amount: 24900 },
   international: { label: 'International', price: 'US$9', currency: 'USD', amount: 900 },

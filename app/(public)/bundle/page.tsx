@@ -5,10 +5,10 @@ import { Breadcrumbs, Structured } from '@/components/structured';
 import { projects, releases } from '@/lib/content';
 import { metadata as pageMetadata } from '@/lib/metadata';
 import { checkoutReady } from '@/lib/payments';
-import { formatDate, formatSize, offers, site, type Region } from '@/lib/site';
+import { bundleProjectCount, formatDate, formatSize, offers, site, type Region } from '@/lib/site';
 
-const description = 'Get the full ZIP of creative coding source files, setup notes, and future releases in one purchase.';
-export const metadata = pageMetadata('Creative coding source bundle', description, '/bundle');
+const description = 'Get creative coding source files, project setup notes, and future releases in one downloadable ZIP. Pay once and download from your library.';
+export const metadata = pageMetadata('Creative Coding Bundle and Source Files', description, '/bundle');
 export const revalidate = 300;
 export default async function Bundle() {
   const [work, { latest }] = await Promise.all([projects(), releases()]);
@@ -21,8 +21,8 @@ export default async function Bundle() {
     ...(region === 'india' ? { eligibleRegion: { '@type': 'Country', name: 'IN' } } : {}),
   }));
   return <div className="shell page"><Breadcrumbs items={[[ 'Source Bundle', '/bundle' ]]}/>
-    {site.index && process.env.CHECKOUT_MODE === 'live' && productOffers.length > 0 && <Structured data={{ '@context': 'https://schema.org', '@type': 'Product', name: site.name+' Source Bundle', description, image: site.domain+'/share.png', offers: productOffers }}/>}
-    <PageIntro meta={site.demo ? 'DIGITAL DOWNLOAD / DEMO' : 'DIGITAL DOWNLOAD'} title="The source bundle.">{description}</PageIntro>
+    {site.index && process.env.CHECKOUT_MODE === 'live' && productOffers.length > 0 && <Structured data={{ '@context': 'https://schema.org', '@type': 'Product', name: 'Creative Coding Bundle', description, image: site.domain+'/share.png', offers: productOffers }}/>}
+    <PageIntro meta={site.demo ? 'Digital download preview' : 'Digital download'} title="Creative Coding Bundle">{site.demo ? description : `Get source files for ${bundleProjectCount} creative coding projects, plus setup notes and future releases. Pay once and download from your library.`}</PageIntro>
     <div className="bundle-layout product-layout"><RegionPanel availability={available} mode={process.env.CHECKOUT_MODE || 'disabled'}/><div className="stack product-contents">
       <div className="panel prose"><h2>What’s inside</h2><BundleFeatures/></div>
       <div className="panel prose"><p className="eyebrow">LATEST RELEASE</p><h2>{latest ? 'v'+latest.version : 'Release pending'}</h2>
